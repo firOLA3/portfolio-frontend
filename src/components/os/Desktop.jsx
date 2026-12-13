@@ -98,7 +98,7 @@ function Desktop() {
 
         if (!hasDragged) {
           if (isMobile) {
-            openWindow(iconId, iconLabel)
+            navigate(`/app/${iconId}`, { state: { label: iconLabel } })
             setSelectedIconId(null)
             lastClickRef.current = { id: null, time: 0 }
           } else {
@@ -122,7 +122,7 @@ function Desktop() {
       document.addEventListener('pointermove', onPointerMove)
       document.addEventListener('pointerup', onPointerUp)
     },
-    [iconOffsets, isMobile, navigate, openWindow],
+    [iconOffsets, isMobile, navigate],
   )
 
   useEffect(() => {
