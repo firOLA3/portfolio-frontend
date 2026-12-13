@@ -3,7 +3,7 @@ import { useWindowStore } from '../../store/useWindowStore'
 import { useOSStore } from '../../store/useOSStore'
 import { useKeyboardShortcuts } from '../../hooks/useKeyboardShortcuts'
 import { useLocation, useNavigate } from 'react-router-dom'
-import desktopWallpaper from '../../assets/FIROLA GREEN.png'
+import desktopWallpaper from '../../assets/FIROLA GREEN.webp'
 import WindowManager from './WindowManager'
 import ContextMenu from './ContextMenu'
 import WindowSwitcher from './WindowSwitcher'
@@ -25,7 +25,6 @@ function Desktop() {
   const navigate = useNavigate()
   const openWindow = useWindowStore((s) => s.openWindow)
   const activeWindowId = useWindowStore((s) => s.activeWindowId)
-  const closeWindow = useWindowStore((s) => s.closeWindow)
   const wallpaper = useOSStore((s) => s.wallpaper)
   const [contextMenu, setContextMenu] = useState({ open: false, x: 0, y: 0, type: null })
   const [windowSwitcherOpen, setWindowSwitcherOpen] = useState(false)
@@ -98,14 +97,20 @@ function Desktop() {
         }
 
         if (!hasDragged) {
-          const now = Date.now()
-          const isDoubleClick = lastClickRef.current.id === iconId && now - lastClickRef.current.time < 500
-          if (isDoubleClick) {
-            navigate(`/app/${iconId}`, { state: { label: iconLabel } })
+          if (isMobile) {
+            openWindow(iconId, iconLabel)
             setSelectedIconId(null)
             lastClickRef.current = { id: null, time: 0 }
           } else {
-            lastClickRef.current = { id: iconId, time: now }
+            const now = Date.now()
+            const isDoubleClick = lastClickRef.current.id === iconId && now - lastClickRef.current.time < 500
+            if (isDoubleClick) {
+              navigate(`/app/${iconId}`, { state: { label: iconLabel } })
+              setSelectedIconId(null)
+              lastClickRef.current = { id: null, time: 0 }
+            } else {
+              lastClickRef.current = { id: iconId, time: now }
+            }
           }
         }
 
@@ -117,7 +122,7 @@ function Desktop() {
       document.addEventListener('pointermove', onPointerMove)
       document.addEventListener('pointerup', onPointerUp)
     },
-    [iconOffsets, openWindow],
+    [iconOffsets, isMobile, navigate, openWindow],
   )
 
   useEffect(() => {

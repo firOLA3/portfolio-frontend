@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Tooltip } from 'flowbite-react'
 import { useOSStore } from '../../store/useOSStore'
 import { useWindowStore } from '../../store/useWindowStore'
 import { useNavigate } from 'react-router-dom'
@@ -28,24 +27,12 @@ function StartMenu() {
   const closeStartMenu = useOSStore((s) => s.closeStartMenu)
   const toggleStartMenu = useOSStore((s) => s.toggleStartMenu)
   const setStage = useOSStore((s) => s.setStage)
-  const openWindow = useWindowStore((s) => s.openWindow)
   const minimizeWindow = useWindowStore((s) => s.minimizeWindow)
-  const restoreWindow = useWindowStore((s) => s.restoreWindow)
-  const focusWindow = useWindowStore((s) => s.focusWindow)
   const windows = useWindowStore((s) => s.windows)
   const [search, setSearch] = useState('')
   const [showAllApps, setShowAllApps] = useState(false)
   const [shuttingDown, setShuttingDown] = useState(false)
   const menuRef = useRef(null)
-
-  const openApps = useMemo(
-    () =>
-      windows.reduce((map, win) => {
-        map[win.appId] = win
-        return map
-      }, {}),
-    [windows],
-  )
 
   useEffect(() => {
     if (!isOpen) return undefined

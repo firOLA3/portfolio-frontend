@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import profileImage from '../../assets/20261013_101512.jpg'
+import profileImage from '../../assets/20261013_101512.webp'
 
 const SECTIONS = [
   { id: 'system', label: '🖥️ System' },

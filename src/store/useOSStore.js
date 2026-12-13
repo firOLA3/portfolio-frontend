@@ -21,7 +21,7 @@ const getInitialWallpaper = () => {
   return 'bloom'
 }
 
-export const useOSStore = create((set, get) => ({
+export const useOSStore = create((set) => ({
   stage: getInitialStage(),
   theme: getInitialTheme(),
   wallpaper: getInitialWallpaper(),

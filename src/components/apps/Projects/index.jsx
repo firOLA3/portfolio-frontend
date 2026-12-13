@@ -82,13 +82,19 @@ function Projects() {
   const [viewMode, setViewMode] = useState(VIEW_MODES.grid)
   const [sortColumn, setSortColumn] = useState('name')
   const [sortDirection, setSortDirection] = useState('asc')
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  const [projectListLoad, setProjectListLoad] = useState(null)
+  const [projectListRetryCount, setProjectListRetryCount] = useState(0)
   const [projectLoadResult, setProjectLoadResult] = useState(null)
   const [detailRetryCount, setDetailRetryCount] = useState(0)
   const detailProject = projectLoadResult?.id === projectId ? projectLoadResult.project : null
   const detailError = projectLoadResult?.id === projectId ? projectLoadResult.error : null
   const detailLoading = Boolean(projectId && projectLoadResult?.id !== projectId)
+  const projectListRequestKey = `${activeCategory}:${projectListRetryCount}`
+  const loading = projectListLoad?.key !== projectListRequestKey
+  const error =
+    projectListLoad?.key === projectListRequestKey
+      ? projectListLoad.error
+      : null
 
   // Admin CRUD State
   const [showPasscodeModal, setShowPasscodeModal] = useState(false)
@@ -110,23 +116,35 @@ function Projects() {
     featured: false,
   })
 
-  const fetchProjects = useCallback(async () => {
-    setLoading(true)
-    setError(null)
-
-    try {
-      const data = await getProjects({ category: activeCategory })
-      setProjects(data)
-    } catch (err) {
-      setError('Could not load projects. Check your connection.')
-    } finally {
-      setLoading(false)
-    }
-  }, [activeCategory])
-
   useEffect(() => {
-    fetchProjects()
-  }, [fetchProjects])
+    let active = true
+
+    const loadProjects = async () => {
+      try {
+        const data = await getProjects({ category: activeCategory })
+        if (active) {
+          setProjects(data)
+          setProjectListLoad({ key: projectListRequestKey, error: null })
+        }
+      } catch {
+        if (active) {
+          setProjectListLoad({
+            key: projectListRequestKey,
+            error: 'Could not load projects. Check your connection.',
+          })
+        }
+      }
+    }
+
+    loadProjects()
+    return () => {
+      active = false
+    }
+  }, [activeCategory, projectListRequestKey])
+
+  const retryProjects = () => {
+    setProjectListRetryCount((count) => count + 1)
+  }
 
   useEffect(() => {
     if (!projectId) return undefined
@@ -704,7 +722,7 @@ function Projects() {
                 </div>
                 <button
                   type="button"
-                  onClick={fetchProjects}
+                  onClick={retryProjects}
                   className="rounded-3xl border bg-win-accent px-4 py-2 text-sm font-medium text-white transition hover:bg-win-accent/90"
                   style={{ borderColor: 'var(--win-border)' }}
                 >

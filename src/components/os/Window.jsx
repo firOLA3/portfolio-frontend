@@ -131,7 +131,7 @@ function Window({
       document.addEventListener('mousemove', onMouseMove)
       document.addEventListener('mouseup', onMouseUp)
     },
-    [id, isMaximized, position.x, position.y, size.h, size.w, updateSize],
+    [id, isMaximized, isMobile, position.x, position.y, size.h, size.w, updateSize],
   )
 
   const dragState = useRef(null)
@@ -172,7 +172,7 @@ function Window({
       document.addEventListener('pointermove', onPointerMove)
       document.addEventListener('pointerup', onPointerUp)
     },
-    [focusWindow, id, isMaximized, position.x, position.y, updatePosition],
+    [focusWindow, id, isMaximized, isMobile, position.x, position.y, updatePosition],
   )
 
   return (

@@ -9,11 +9,8 @@ import LockScreen from './components/os/LockScreen'
 
 function App() {
   const stage = useOSStore((s) => s.stage)
-  const theme = useOSStore((s) => s.theme)
-  const activeWindowId = useWindowStore((s) => s.activeWindowId)
   const openWindow = useWindowStore((s) => s.openWindow)
   const focusWindow = useWindowStore((s) => s.focusWindow)
-  const closeWindow = useWindowStore((s) => s.closeWindow)
   const navigate = useNavigate()
   const location = useLocation()
 

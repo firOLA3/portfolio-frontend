@@ -29,13 +29,13 @@ function ContextMenu({ items = [], position = { x: 0, y: 0 }, onClose }) {
     }
   }, [position])
 
-  const handleClickOutside = (e) => {
-    if (menuRef.current && !menuRef.current.contains(e.target)) {
-      onClose?.()
-    }
-  }
-
   useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        onClose?.()
+      }
+    }
+
     document.addEventListener('click', handleClickOutside)
     return () => document.removeEventListener('click', handleClickOutside)
   }, [onClose])

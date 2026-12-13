@@ -54,7 +54,7 @@ export const soundService = {
       audio.play().catch(() => {
         // Silently fail if audio can't play
       })
-    } catch (err) {
+    } catch {
       // Silently fail
     }
   },
@@ -66,7 +66,7 @@ export const soundService = {
         const audio = new Audio(sound)
         audio.volume = 0
         audio.play().catch(() => {})
-      } catch (err) {
+      } catch {
         // Silently fail
       }
     })

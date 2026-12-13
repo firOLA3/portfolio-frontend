@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import { useOSStore } from '../../store/useOSStore'
 import { soundService } from '../../services/soundService'
-import lockWallpaper from '../../assets/FIROLA WHITE.png'
+import lockWallpaper from '../../assets/FIROLA WHITE.webp'
 
 function formatTime(date) {
   return date.toLocaleTimeString([], {
@@ -30,13 +30,13 @@ function LockScreen() {
     return () => window.clearInterval(interval)
   }, [])
 
-  const handleUnlock = () => {
+  const handleUnlock = useCallback(() => {
     if (!isUnlocking) {
       soundService.play('startup')
       setIsUnlocking(true)
       window.setTimeout(() => advanceStage(), 450)
     }
-  }
+  }, [advanceStage, isUnlocking])
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -45,7 +45,7 @@ function LockScreen() {
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isUnlocking, advanceStage])
+  }, [handleUnlock])
 
   const wallpaperClass = useMemo(() => {
     const gradients = {

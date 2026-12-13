@@ -4,7 +4,7 @@ function generateId() {
   return `notif-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
 }
 
-export const useNotifStore = create((set, get) => ({
+export const useNotifStore = create((set) => ({
   notifications: [
     { id: generateId(), message: 'Welcome to my portfolio 👋', icon: '✨', read: false },
     {

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useNotifStore } from '../../store/useNotifStore'
 
@@ -37,7 +37,7 @@ function NotificationCenter() {
 
   const now = new Date()
   const monthLabel = now.toLocaleDateString([], { month: 'long', year: 'numeric' })
-  const days = useMemo(() => buildMonthGrid(now), [now])
+  const days = buildMonthGrid(now)
 
   useEffect(() => {
     if (!isOpen) return undefined

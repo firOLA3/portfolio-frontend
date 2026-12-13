@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import ReactMarkdown from 'react-markdown'
 import { Spinner } from 'flowbite-react'
@@ -7,9 +7,9 @@ import { getNotes, getNote, createNote, updateNote, deleteNote } from '../../../
 function Notepad() {
   const [notes, setNotes] = useState([])
   const [selectedId, setSelectedId] = useState(null)
-  const [selectedNote, setSelectedNote] = useState(null)
+  const [noteContent, setNoteContent] = useState(null)
   const [loadingList, setLoadingList] = useState(true)
-  const [loadingContent, setLoadingContent] = useState(false)
+  const [savingContent, setSavingContent] = useState(false)
   const [error, setError] = useState(null)
   const [fontSize, setFontSize] = useState('md')
   const [wordWrap, setWordWrap] = useState(true)
@@ -24,45 +24,62 @@ function Notepad() {
   const [showDeleteModal, setShowDeleteModal] = useState(false)
   const [showDiscardModal, setShowDiscardModal] = useState({ isOpen: false, nextId: null })
 
-  const fetchNotes = useCallback(async () => {
-    setLoadingList(true)
-    setError(null)
-    try {
-      const data = await getNotes()
-      setNotes(data)
-      if (data.length > 0 && !selectedId) {
-        setSelectedId(data[0].id)
+  const currentNoteContent = noteContent?.id === selectedId ? noteContent : null
+  const selectedNote = currentNoteContent?.note ?? null
+  const loadingContent =
+    (Boolean(selectedId) && !currentNoteContent) || savingContent
+
+  useEffect(() => {
+    let active = true
+
+    const loadNotes = async () => {
+      try {
+        const data = await getNotes()
+        if (!active) return
+        setNotes(data)
+        if (data.length > 0) {
+          setSelectedId((currentId) => currentId ?? data[0].id)
+        }
+      } catch (requestError) {
+        if (active) {
+          setError('Failed to load notes')
+          console.error(requestError)
+        }
+      } finally {
+        if (active) setLoadingList(false)
       }
-    } catch (err) {
-      setError('Failed to load notes')
-      console.error(err)
-    } finally {
-      setLoadingList(false)
     }
-  }, [selectedId])
+
+    loadNotes()
+    return () => {
+      active = false
+    }
+  }, [])
 
   useEffect(() => {
-    fetchNotes()
-  }, [fetchNotes])
+    if (!selectedId) return undefined
 
-  useEffect(() => {
-    if (!selectedId) {
-      setSelectedNote(null)
-      return
-    }
-    setLoadingContent(true)
-    const fetchContent = async () => {
+    let active = true
+    const loadContent = async () => {
       try {
         const note = await getNote(selectedId)
-        setSelectedNote(note)
-      } catch (err) {
-        setError('Failed to load note content')
-        console.error(err)
-      } finally {
-        setLoadingContent(false)
+        if (active) {
+          setError(null)
+          setNoteContent({ id: selectedId, note })
+        }
+      } catch (requestError) {
+        if (active) {
+          setError('Failed to load note content')
+          setNoteContent({ id: selectedId, note: null, error: true })
+          console.error(requestError)
+        }
       }
     }
-    fetchContent()
+
+    loadContent()
+    return () => {
+      active = false
+    }
   }, [selectedId])
 
   const formatDate = (dateStr) => {
@@ -98,7 +115,7 @@ function Notepad() {
         const newNote = await createNote({ title: 'New Article', content: 'Write your content here...' }, code)
         setNotes([newNote, ...notes])
         setSelectedId(newNote.id)
-        setSelectedNote(newNote)
+        setNoteContent({ id: newNote.id, note: newNote })
         setEditForm({ title: newNote.title, content: newNote.content })
         setIsEditing(true)
       } else if (actionType === 'delete') {
@@ -107,17 +124,17 @@ function Notepad() {
         await deleteNote(selectedId, code)
         setNotes(notes.filter((n) => n.id !== selectedId))
         setSelectedId(null)
-        setSelectedNote(null)
+        setNoteContent(null)
       } else if (actionType === 'edit') {
         setEditForm({ title: selectedNote.title, content: selectedNote.content })
         setIsEditing(true)
       } else if (actionType === 'save') {
-        setLoadingContent(true)
+        setSavingContent(true)
         const updated = await updateNote(selectedId, editForm, code)
         setNotes(notes.map((n) => (n.id === updated.id ? { ...n, title: updated.title } : n)))
-        setSelectedNote(updated)
+        setNoteContent({ id: updated.id, note: updated })
         setIsEditing(false)
-        setLoadingContent(false)
+        setSavingContent(false)
       }
     } catch (err) {
       if (err.response?.status === 403) {
@@ -128,7 +145,7 @@ function Notepad() {
       } else {
         alert('Error: ' + err.message)
       }
-      setLoadingContent(false)
+      setSavingContent(false)
     }
   }
 
@@ -442,21 +459,21 @@ function Notepad() {
               >
                 <ReactMarkdown
                   components={{
-                    h1: ({ node, ...props }) => <h1 className="mb-4 text-3xl font-bold" style={{ color: 'var(--win-text)' }} {...props} />,
-                    h2: ({ node, ...props }) => <h2 className="mb-3 mt-6 text-2xl font-semibold" style={{ color: 'var(--win-text)' }} {...props} />,
-                    h3: ({ node, ...props }) => <h3 className="mb-2 mt-4 text-xl font-semibold" style={{ color: 'var(--win-text)' }} {...props} />,
-                    p: ({ node, ...props }) => <p className="mb-4 leading-7" style={{ color: 'var(--win-text)' }} {...props} />,
-                    a: ({ node, ...props }) => <a className="text-win-accent underline hover:text-win-accent/80" {...props} />,
-                    code: ({ node, inline, ...props }) =>
+                    h1: (props) => <h1 className="mb-4 text-3xl font-bold" style={{ color: 'var(--win-text)' }} {...props} />,
+                    h2: (props) => <h2 className="mb-3 mt-6 text-2xl font-semibold" style={{ color: 'var(--win-text)' }} {...props} />,
+                    h3: (props) => <h3 className="mb-2 mt-4 text-xl font-semibold" style={{ color: 'var(--win-text)' }} {...props} />,
+                    p: (props) => <p className="mb-4 leading-7" style={{ color: 'var(--win-text)' }} {...props} />,
+                    a: (props) => <a className="text-win-accent underline hover:text-win-accent/80" {...props} />,
+                    code: ({ inline, ...props }) =>
                       inline ? (
                         <code className="rounded px-2 py-1 font-mono text-sm" style={{ backgroundColor: 'var(--win-button-active)', color: 'var(--win-text-secondary)' }} {...props} />
                       ) : (
                         <code className="block overflow-x-auto rounded-2xl p-4 font-mono text-sm" style={{ backgroundColor: 'var(--win-button-active)', color: 'var(--win-text-secondary)' }} {...props} />
                       ),
-                    pre: ({ node, ...props }) => <pre className="mb-4 overflow-x-auto" {...props} />,
-                    ul: ({ node, ...props }) => <ul className="mb-4 list-inside list-disc space-y-2" {...props} />,
-                    ol: ({ node, ...props }) => <ol className="mb-4 list-inside list-decimal space-y-2" {...props} />,
-                    blockquote: ({ node, ...props }) => (
+                    pre: (props) => <pre className="mb-4 overflow-x-auto" {...props} />,
+                    ul: (props) => <ul className="mb-4 list-inside list-disc space-y-2" {...props} />,
+                    ol: (props) => <ol className="mb-4 list-inside list-decimal space-y-2" {...props} />,
+                    blockquote: (props) => (
                       <blockquote className="mb-4 border-l-4 pl-4 italic" style={{ borderColor: 'var(--win-accent)', color: 'var(--win-text-secondary)' }} {...props} />
                     ),
                   }}

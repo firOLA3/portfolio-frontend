@@ -15,7 +15,6 @@ export const useKeyboardShortcuts = (onAltTab, onEscape) => {
   const toggleStartMenu = useOSStore((s) => s.toggleStartMenu)
   const closeStartMenu = useOSStore((s) => s.closeStartMenu)
   const setStage = useOSStore((s) => s.setStage)
-  const isStartMenuOpen = useOSStore((s) => s.isStartMenuOpen)
 
   const altPressed = useRef(false)
 
