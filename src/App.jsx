@@ -13,6 +13,11 @@ function App() {
   const focusWindow = useWindowStore((s) => s.focusWindow)
   const navigate = useNavigate()
   const location = useLocation()
+  const locationRef = useRef(location)
+
+  useEffect(() => {
+    locationRef.current = location
+  }, [location])
 
   // Sync route changes with window focus
   useEffect(() => {
@@ -27,35 +32,24 @@ function App() {
     }
   }, [location.pathname, location.state, openWindow, focusWindow])
 
-  // When window focus changes via user interaction (e.g., clicking taskbar), update URL
-  // We'll use a ref to ignore updates that originate from URL changes to prevent loops
-  const isUpdatingFromUrl = useRef(false)
-
   useEffect(() => {
     const unsubscribe = useWindowStore.subscribe(state => {
-      if (isUpdatingFromUrl.current) {
-        isUpdatingFromUrl.current = false
-        return
-      }
       const activeWindow = state.windows.find(w => w.id === state.activeWindowId)
       const appId = activeWindow?.appId
-      const currentAppId = location.pathname.match(/^\/app\/([^/]+)/)?.[1]
-      try {
-        isUpdatingFromUrl.current = true
-        if (appId) {
-          const nextPath = currentAppId === appId ? location.pathname : `/app/${appId}`
-          if (nextPath !== location.pathname) {
-            navigate(nextPath, { replace: false })
-          }
-        } else {
-          navigate('/', { replace: false })
-        }
-      } finally {
-        isUpdatingFromUrl.current = false
+      const pathname = locationRef.current.pathname
+      const currentAppId = pathname.match(/^\/app\/([^/]+)/)?.[1]
+      const nextPath = appId
+        ? currentAppId === appId
+          ? pathname
+          : `/app/${appId}`
+        : '/'
+
+      if (nextPath !== pathname) {
+        navigate(nextPath)
       }
     })
     return unsubscribe
-  }, [location.pathname, navigate])
+  }, [navigate])
 
   // When a window is closed, if it was the active window, we need to focus another window
   // We'll handle this in the window store or here? Let's do in store: when closing a window, if it's active, focus another.

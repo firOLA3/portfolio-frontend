@@ -51,7 +51,7 @@ function Desktop() {
       event.preventDefault()
       event.stopPropagation()
       
-      setSelectedIconId(iconId)
+      if (!isMobile) setSelectedIconId(iconId)
 
       const startOffset = iconOffsets[iconId] || { x: 0, y: 0 }
       let hasDragged = false
@@ -99,7 +99,6 @@ function Desktop() {
         if (!hasDragged) {
           if (isMobile) {
             navigate(`/app/${iconId}`, { state: { label: iconLabel } })
-            setSelectedIconId(null)
             lastClickRef.current = { id: null, time: 0 }
           } else {
             const now = Date.now()
@@ -150,9 +149,11 @@ function Desktop() {
     if (!isMobile) return
 
     if (activeWindowId) {
-      if (window.location.hash !== `#app-${activeWindowId}`) {
-        window.history.pushState({ windowId: activeWindowId }, '', `#app-${activeWindowId}`)
-      }
+      window.history.replaceState(
+        { ...window.history.state, windowId: activeWindowId },
+        '',
+        window.location.href,
+      )
     }
   }, [isMobile, activeWindowId])
 
